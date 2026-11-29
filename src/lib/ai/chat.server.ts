@@ -7,6 +7,12 @@ import {
   type UIMessage,
 } from "ai";
 import { z } from "zod";
+import {
+  DEFAULT_LAND_USE,
+  DEFAULT_PROJECT_TYPE,
+  isProjectTypeForLandUse,
+  LAND_USES,
+} from "@/lib/land-use";
 import { groundingPrompt, CLAUDE_MODEL } from "./grounding";
 import {
   createLovableAiGatewayRunIdFetch,
@@ -14,7 +20,9 @@ import {
 } from "./run-id.server";
 
 const input = z.object({
-  selectionId: z.literal("725:فيلا سكنية"),
+  selectionId: z.string().min(1).max(160).refine((id) => id.startsWith("725:")),
+  landUse: z.enum(LAND_USES).optional(),
+  projectType: z.string().trim().min(1).max(80).optional(),
   messages: z
     .array(
       z.object({
@@ -42,7 +50,12 @@ export async function handleChat(request: Request) {
   try {
     body = input.parse(JSON.parse(raw));
   } catch {
-    return Response.json({ error: "اختر القطعة والفيلا ثم أرسل رسالة صالحة." }, { status: 400 });
+    return Response.json({ error: "اختر القطعة وتفاصيل المشروع ثم أرسل رسالة صالحة." }, { status: 400 });
+  }
+  const landUse = body.landUse ?? DEFAULT_LAND_USE;
+  const projectType = body.projectType ?? DEFAULT_PROJECT_TYPE;
+  if (!isProjectTypeForLandUse(landUse, projectType)) {
+    return Response.json({ error: "نوع المشروع لا يطابق استخدام الأرض المختار." }, { status: 400 });
   }
   if (body.messages.at(-1)?.role !== "user")
     return Response.json({ error: "يلزم إرسال سؤال جديد." }, { status: 400 });
@@ -106,7 +119,7 @@ export async function handleChat(request: Request) {
   });
   const result = streamText({
     model: provider(CLAUDE_MODEL),
-    system: groundingPrompt(),
+    system: groundingPrompt({ landUse, projectType }),
     messages: await convertToModelMessages(body.messages as UIMessage[]),
     maxOutputTokens: 2500,
     maxRetries: 0,

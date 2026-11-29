@@ -64,3 +64,14 @@ it('reports uploaded files as unsupported and demo plans as an independent scena
   view.rerender(<Assistant {...props} planEvent={{ id: 2, supported: true }} />);
   expect(screen.getByRole('log').textContent).toContain('محاكاة فحص المخطط النموذجي');
 });
+it('notifies when selected land use differs from official parcel classification without dropping citations', async () => {
+  vi.useFakeTimers();
+  const onRetrieve = vi.fn();
+  render(<Assistant active selectionId="725:تجاري:مبنى تجاري" landUse="تجاري" projectType="مبنى تجاري" onRetrieve={onRetrieve} onOpen3D={vi.fn()} onSource={vi.fn()} />);
+  await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
+  const logText = screen.getByRole('log').textContent ?? '';
+  expect(logText).toContain('تجاري');
+  expect(logText).toContain('مبنى تجاري');
+  expect(logText).toContain('سكني فقط (فلل سكنية)');
+  expect(logText).toContain('70%');
+});

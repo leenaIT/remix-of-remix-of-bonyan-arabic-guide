@@ -20,11 +20,14 @@ import {
   type SourceReference,
 } from "@/lib/workspace-data";
 import { regulationUpdate as updateData, regulationUpdateMessage } from "@/lib/regulation-update";
+import { DEFAULT_LAND_USE, DEFAULT_PROJECT_TYPE, landUseNotice, type LandUse } from "@/lib/land-use";
 
 type Message = { from: "user" | "ai"; text: string };
 export function Assistant({
   active,
   selectionId,
+  landUse = DEFAULT_LAND_USE,
+  projectType = DEFAULT_PROJECT_TYPE,
   onOpen3D,
   onRetrieve,
   onSource,
@@ -38,6 +41,8 @@ export function Assistant({
   onRegulationUpdateShown?: () => void;
   active: boolean;
   selectionId: string | null;
+  landUse?: LandUse;
+  projectType?: string;
   onOpen3D: () => void;
   onRetrieve: () => void | Promise<void>;
   onReviewError?: (message: string | null) => void;
@@ -53,7 +58,10 @@ export function Assistant({
     [step, setStep] = useState<number | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const chat = useChat({
-    transport: new DefaultChatTransport({ api: "/api/chat", body: { selectionId } }),
+    transport: new DefaultChatTransport({
+      api: "/api/chat",
+      body: { selectionId, landUse, projectType },
+    }),
   });
   const generating = chat.status === "submitted" || chat.status === "streaming";
   const busy = reviewBusy || generating;
@@ -95,7 +103,9 @@ export function Assistant({
           if (stopped) return;
           finished = true; clearTimeout(deadline);
           setBusy(false); setStep(null); setCompleted(true);
-          setMessages(m => [...m, { from: 'ai', text: conversation.scenarios.find(s => s.id === 'regulations')?.response ?? '' }]);
+          const base = conversation.scenarios.find(s => s.id === 'regulations')?.response ?? '';
+          const notice = landUseNotice(landUse, projectType);
+          setMessages(m => [...m, { from: 'ai', text: notice ? `${notice}\n\n${base}` : base }]);
         };
         try {
           const response = conversation.scenarios.find(s => s.id === 'regulations')?.response;

@@ -15,6 +15,13 @@ describe('saved project rules', () => {
     expect(stored.land).toEqual(verifiedLocation);
     expect(stored.landDetails).toEqual(payload.landDetails);
   });
+  it('persists selected land use with adapted project type and rejects mismatched pairs', () => {
+    const commercial = projectPayloadSchema.parse({ ...payload, project: { name: 'برج تجاري', type: 'مبنى تجاري', landUse: 'تجاري' } });
+    expect(commercial.project.landUse).toBe('تجاري');
+    expect(commercial.project.type).toBe('مبنى تجاري');
+    expect(confirmationIdentity(commercial)).not.toBe(confirmationIdentity(projectPayloadSchema.parse(payload)));
+    expect(projectPayloadSchema.safeParse({ ...payload, project: { name: 'خطأ', type: 'فيلا سكنية', landUse: 'تجاري' } }).success).toBe(false);
+  });
   it('orders previous projects newest first and preserves creation timestamps', () => {
     const snapshot = projectPayloadSchema.parse(payload);
     const rows: SavedProject[] = [{ id: 'old', name: 'old', status: 'قيد المراجعة', payload: snapshot, created_at: '2026-11-20T06:23:00Z' }, { id: 'new', name: 'new', status: 'قيد المراجعة', payload: snapshot, created_at: '2026-11-20T06:24:00Z' }];
