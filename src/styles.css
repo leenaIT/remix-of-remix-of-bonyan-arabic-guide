@@ -297,12 +297,12 @@
 
 /* Regulation-update notice: sits below the workspace top bar, with no default toast surface. */
 [data-sonner-toast].regulation-update-toast {
-  width: min(420px, calc(100vw - 32px)) !important;
+  width: min(340px, calc(100vw - 32px)) !important;
   left: 50% !important; right: auto !important; translate: -50% 0;
   padding: 56px 0 0 !important;
   background: transparent !important; border: 0 !important; box-shadow: none !important;
   pointer-events: none;
 }
-@media (max-width: 700px) { [data-sonner-toast].regulation-update-toast { width: calc(100vw - 2rem) !important; } }
+@media (max-width: 700px) { [data-sonner-toast].regulation-update-toast { width: min(340px, calc(100vw - 2rem)) !important; } }
 /* Phone layout: pin to the viewport so the RTL toaster box cannot shift it off-centre. */
-@media (max-width: 600px) { [data-sonner-toast].regulation-update-toast { position: fixed !important; top: 24px !important; left: 1rem !important; right: 1rem !important; width: auto !important; translate: none; } }
+@media (max-width: 600px) { [data-sonner-toast].regulation-update-toast { position: fixed !important; top: 24px !important; left: 1rem !important; right: 1rem !important; width: auto !important; translate: none; } .regulation-update-notice { width: 100% !important; } }
