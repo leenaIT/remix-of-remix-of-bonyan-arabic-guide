@@ -5,6 +5,10 @@ export const landSchema = z.object({
   id: z.string(), district: z.string(), number: z.string(), planNumber: z.string(),
   area: z.number().nonnegative(), status: z.string(), center: z.tuple([z.number(), z.number()]),
   coordinates: z.array(z.array(z.number())), verified: z.boolean(),
+  regulatoryScenario: z.enum(['narjis-725', 'sb-wh-overlap']).optional(),
+  demoLabel: z.string().optional(),
+  dimensions: z.object({ width: z.number().positive(), depth: z.number().positive() }).optional(),
+  keywords: z.string().optional(),
 });
 export const landUseSchema = z.enum(LAND_USES);
 export const projectPayloadSchema = z.object({

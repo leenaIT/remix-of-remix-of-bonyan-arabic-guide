@@ -39,3 +39,6 @@
 - [ ] Re-upload 2 regulatory PDFs — waiting on the files from the user.
 - [x] Prepared-blueprint simulation: upload/recognize REV A, review V-01/V-02, fix to REV B, 3D before/after, export.
 - [x] Focused update: remove sample sentence, unify 3D materials/details and result cards, verify both journeys and before/after states.
+# Interactive Regulatory GIS Map & Decision Engine
+- [x] Task 1: Interactive Riyadh regulatory GIS overlay layers (Polygon/MultiPolygon), spatial intersection engine, legend/toggles, and «الأدلة والاشتراطات المنطبقة على الأرض» panel.
+- [x] Task 2: Autonomous 12-step regulatory reasoning, precedence & constraint solver engine with Sports Boulevard × Wadi Hanifa scenario, «المعالجة الذكية للاشتراطات» & «الحل العمراني المقترح من بُنيان» UI, and live integration with AI agent, 3D envelope, blueprint check, and unified report.

@@ -1,0 +1,190 @@
+{
+  "documents": [
+    {
+      "id": "reg-sports-boulevard",
+      "sourceDocumentId": "sb-t31",
+      "mixedSourceDocumentId": "sb-t51",
+      "name": "الكود العمراني للمسار الرياضي — الأدلة التطبيقية (T3.1 / T5.1)",
+      "authority": "مؤسسة المسار الرياضي (SBF)",
+      "classification": "كود عمراني خاص",
+      "gisLayerId": "sports-boulevard-corridor",
+      "applicableLandUses": ["سكني", "تجاري", "سكني تجاري (استخدام مختلط)"],
+      "applicableProjectTypes": ["فيلا سكنية", "دوبلكس", "عمارة سكنية", "مبنى تجاري", "محلات تجارية", "مكاتب إدارية", "مبنى سكني تجاري", "عمارة سكنية مع محلات تجارية"],
+      "status": "إلزامي",
+      "officialSourceUrl": "https://sportsboulevard.sa/uploads/2022/05/SB-T3.1-1.pdf",
+      "version": "الإصدار 1.0 (مايو 2022)",
+      "effectiveDate": "2022-07-21",
+      "precedenceProvision": {
+        "page": 3,
+        "clause": "الشروط والأحكام — البند 1",
+        "excerpt": "تُعد الأنظمة والاشتراطات العمرانية والمعمارية الواردة في وثائق الكود العمراني للمسار الرياضي المرجع الأساسي وتلغي أي أنظمة سابقة تتعارض معها، مع الالتزام بالأمن والسلامة وكود البناء السعودي والاشتراطات البلدية الأخرى.",
+        "overridesPriorConflicting": true,
+        "preservesSbcAndSafety": true,
+        "subordinatesWadiHanifa": false
+      },
+      "verificationStatus": "موثق من مصدر رسمي"
+    },
+    {
+      "id": "reg-sb-sustainability",
+      "sourceDocumentId": "sb-sustainability",
+      "name": "دليل الاستدامة للكود العمراني للمسار الرياضي — الإصدار 1.0",
+      "authority": "مؤسسة المسار الرياضي (SBF)",
+      "classification": "كود عمراني خاص — استدامة إلزامية",
+      "gisLayerId": "sports-boulevard-corridor",
+      "applicableLandUses": ["سكني", "تجاري", "سكني تجاري (استخدام مختلط)"],
+      "applicableProjectTypes": ["فيلا سكنية", "دوبلكس", "عمارة سكنية", "مبنى تجاري", "محلات تجارية", "مكاتب إدارية", "مبنى سكني تجاري", "عمارة سكنية مع محلات تجارية"],
+      "status": "إلزامي",
+      "officialSourceUrl": "https://sportsboulevard.sa/uploads/2024/07/AsIssued_Sustainability-Manual_V11_240703.pdf",
+      "version": "الإصدار 1.0 (نُشر 4 يوليو 2024)",
+      "effectiveDate": "2025-01-04",
+      "precedenceProvision": {
+        "page": 3,
+        "clause": "الشروط والأحكام — البند 1",
+        "excerpt": "يعمل دليل الاستدامة بالتكامل مع الأدلة التطبيقية للكود العمراني للمسار الرياضي ويلزم بشهادة مستدام (أخضر/ذهبي) أو LEED ذهبي والربط بتبريد المناطق حيثما يتوفر، مع استمرار إلزامية كود البناء السعودي.",
+        "overridesPriorConflicting": true,
+        "preservesSbcAndSafety": true,
+        "subordinatesWadiHanifa": false
+      },
+      "verificationStatus": "موثق من مصدر رسمي"
+    },
+    {
+      "id": "reg-wadi-hanifa",
+      "sourceDocumentId": "wh-t41",
+      "name": "الكود العمراني لمنطقة وادي حنيفة وروافده — المقطع الحضري T4.1",
+      "authority": "الهيئة الملكية لمدينة الرياض (RCRC)",
+      "classification": "كود عمراني خاص",
+      "gisLayerId": "wadi-hanifa-zone",
+      "applicableLandUses": ["سكني", "تجاري", "سكني تجاري (استخدام مختلط)"],
+      "applicableProjectTypes": ["فيلا سكنية", "دوبلكس", "عمارة سكنية", "مبنى سكني تجاري", "عمارة سكنية مع محلات تجارية"],
+      "status": "إلزامي",
+      "officialSourceUrl": "https://www.rcrc.gov.sa/static/app/uploads/2025/04/T4.1-2.pdf",
+      "version": "الإصدار 2.1 (2023)",
+      "effectiveDate": "2023-01-01",
+      "precedenceProvision": {
+        "page": 3,
+        "clause": "الشروط والأحكام — البند 1",
+        "excerpt": "يعتبر ما ذكر في جميع الوثائق الخاصة بالكود العمراني لمنطقة وادي حنيفة من أنظمة واشتراطات عمرانية ومعمارية هي المرجع الأساسي، مع إلغاء أية ضوابط واشتراطات سابقة تتعارض معها، فضلاً عن تأكيد الالتزام بالاشتراطات الخاصة بالأمن والسلامة المطلوبة وكود البناء السعودي، وغيرها من الاشتراطات البلدية.",
+        "overridesPriorConflicting": true,
+        "preservesSbcAndSafety": true,
+        "subordinatesSportsBoulevard": false
+      },
+      "verificationStatus": "موثق من مصدر رسمي"
+    },
+    {
+      "id": "reg-municipal-residential",
+      "sourceDocumentId": "residential",
+      "name": "اشتراطات إنشاء المباني السكنية — 1446هـ / 2024م",
+      "authority": "وزارة البلديات والإسكان (MOMRAH)",
+      "classification": "أنظمة بلدية عامة",
+      "gisLayerId": "riyadh-municipal-zone",
+      "applicableLandUses": ["سكني", "سكني تجاري (استخدام مختلط)"],
+      "applicableProjectTypes": ["فيلا سكنية", "دوبلكس", "عمارة سكنية", "مبنى سكني تجاري", "عمارة سكنية مع محلات تجارية"],
+      "status": "إلزامي",
+      "officialSourceUrl": "https://balady.gov.sa/",
+      "version": "1446هـ / 2024م",
+      "effectiveDate": "2024-01-01",
+      "precedenceProvision": {
+        "page": 18,
+        "clause": "القسم 4-1 — نسب البناء والارتدادات",
+        "excerpt": "تطبق الاشتراطات البلدية للمباني السكنية ضمن النطاق العمراني، وتُستكمل أو تُخصص بالأكواد العمرانية الخاصة حيثما تنطبق.",
+        "overridesPriorConflicting": false,
+        "preservesSbcAndSafety": true
+      },
+      "verificationStatus": "موثق من مصدر رسمي"
+    },
+    {
+      "id": "reg-local-architecture",
+      "sourceDocumentId": "parcel",
+      "name": "الموجهات التصميمية للعمارة المحلية والعمارة السلمانية بالرياض",
+      "authority": "الهيئة الملكية لمدينة الرياض / أمانة منطقة الرياض",
+      "classification": "موجهات معمارية",
+      "gisLayerId": "local-architecture-zone",
+      "applicableLandUses": ["سكني", "تجاري", "سكني تجاري (استخدام مختلط)"],
+      "applicableProjectTypes": ["فيلا سكنية", "دوبلكس", "عمارة سكنية", "مبنى تجاري", "محلات تجارية", "مكاتب إدارية", "مبنى سكني تجاري", "عمارة سكنية مع محلات تجارية"],
+      "status": "استرشادي",
+      "officialSourceUrl": "https://www.rcrc.gov.sa/",
+      "version": "موجهات سارية",
+      "effectiveDate": "2022-01-01",
+      "precedenceProvision": {
+        "page": 1,
+        "clause": "الملاحظات التنظيمية — العمارة المحلية",
+        "excerpt": "الالتزام بتطبيق مبادئ العمارة المحلية والسلمانية في الواجهات والمواد والألوان بما يتكامل مع الأكواد العمرانية الخاصة.",
+        "overridesPriorConflicting": false,
+        "preservesSbcAndSafety": true
+      },
+      "verificationStatus": "موثق من مصدر رسمي"
+    },
+    {
+      "id": "reg-rcrc-subdivision",
+      "sourceDocumentId": "rcrc-subdivision",
+      "name": "دليل ضوابط وموجهات إعداد مخططات تقسيمات الأراضي بمدينة الرياض",
+      "authority": "الهيئة الملكية لمدينة الرياض (RCRC)",
+      "classification": "دليل تخطيطي عام (مستثنى بنص صريح في نطاق الأكواد الخاصة)",
+      "gisLayerId": null,
+      "applicableLandUses": ["سكني", "تجاري", "سكني تجاري (استخدام مختلط)"],
+      "applicableProjectTypes": ["فيلا سكنية", "دوبلكس", "عمارة سكنية", "مبنى تجاري", "محلات تجارية", "مكاتب إدارية", "مبنى سكني تجاري", "عمارة سكنية مع محلات تجارية"],
+      "status": "استثناء موثق",
+      "officialSourceUrl": "https://www.rcrc.gov.sa/static/app/uploads/2026/11/Land_Subdivision_Manual-1.pdf",
+      "version": "إصدار نوفمبر 2026",
+      "effectiveDate": "2026-11-09",
+      "precedenceProvision": {
+        "page": 8,
+        "clause": "القسم 1.2 — نطاق التطبيق",
+        "excerpt": "يستثنى من نطاق تطبيقه المناطق التي تخضع لأكواد عمرانية خاصة مثل: الكود العمراني لمنطقة وادي حنيفة، كود المسار الرياضي، المنطقة الصناعية (جنوب الرياض)، والمناطق التاريخية والتراثية.",
+        "explicitSpecialCodeExclusion": ["sports-boulevard-corridor", "wadi-hanifa-zone", "diriyah-heritage-buffer"]
+      },
+      "verificationStatus": "موثق من مصدر رسمي"
+    },
+    {
+      "id": "reg-sbc-national",
+      "sourceDocumentId": null,
+      "name": "كود البناء السعودي (SBC 1101 السكني / SBC 201 العام / SBC 801 الحريق / SBC 602 الطاقة)",
+      "authority": "اللجنة الوطنية لكود البناء السعودي (SBCNC)",
+      "classification": "كود فني وسلامة وطني إلزامي (غير مرتبط بنطاق مضلع)",
+      "gisLayerId": null,
+      "applicableLandUses": ["سكني", "تجاري", "سكني تجاري (استخدام مختلط)"],
+      "applicableProjectTypes": ["فيلا سكنية", "دوبلكس", "عمارة سكنية", "مبنى تجاري", "محلات تجارية", "مكاتب إدارية", "مبنى سكني تجاري", "عمارة سكنية مع محلات تجارية"],
+      "status": "إلزامي",
+      "officialSourceUrl": "https://sbc.gov.sa/",
+      "version": "الإصدارات السارية (SBC 2018 / تحديثات 2024)",
+      "effectiveDate": "2021-07-01",
+      "precedenceProvision": {
+        "page": 3,
+        "clause": "استمرارية الإلزام المنصوص عليها في البند 1 من كود المسار الرياضي وكود وادي حنيفة",
+        "excerpt": "تستمر إلزامية متطلبات السلامة الإنشائية والوقاية من الحريق وكفاءة الطاقة في كود البناء السعودي بشكل مستقل ولا تلغيها الأكواد العمرانية.",
+        "independentlyMandatory": true
+      },
+      "verificationStatus": "موثق من مصدر رسمي"
+    },
+    {
+      "id": "reg-diriyah-heritage",
+      "sourceDocumentId": null,
+      "name": "ضوابط المناطق التاريخية والتراثية — محيط الدرعية",
+      "authority": "هيئة تطوير بوابة الدرعية / الهيئة الملكية لمدينة الرياض",
+      "classification": "كود عمراني خاص — تراثي",
+      "gisLayerId": "diriyah-heritage-buffer",
+      "applicableLandUses": ["سكني", "تجاري", "سكني تجاري (استخدام مختلط)"],
+      "applicableProjectTypes": ["فيلا سكنية", "دوبلكس", "عمارة سكنية", "مبنى تجاري", "مبنى سكني تجاري"],
+      "status": "إلزامي",
+      "officialSourceUrl": "https://www.rcrc.gov.sa/",
+      "version": "ضوابط سارية",
+      "effectiveDate": "2020-10-29",
+      "verificationStatus": "بيانات تجريبية لأغراض العرض"
+    },
+    {
+      "id": "reg-wadi-alsulai",
+      "sourceDocumentId": null,
+      "name": "ضوابط الأراضي المطلة على وادي السلي (القطاع الشرقي)",
+      "authority": "الهيئة الملكية لمدينة الرياض / أمانة منطقة الرياض",
+      "classification": "نطاق بيئي وتطويري خاص",
+      "gisLayerId": "wadi-alsulai-corridor",
+      "applicableLandUses": ["سكني", "تجاري", "سكني تجاري (استخدام مختلط)"],
+      "applicableProjectTypes": ["فيلا سكنية", "دوبلكس", "عمارة سكنية", "مبنى تجاري", "مبنى سكني تجاري"],
+      "status": "استرشادي",
+      "officialSourceUrl": "https://www.rcrc.gov.sa/",
+      "version": "إطار بيئي تجريبي",
+      "effectiveDate": "2024-01-01",
+      "verificationStatus": "بيانات تجريبية لأغراض العرض"
+    }
+  ]
+}

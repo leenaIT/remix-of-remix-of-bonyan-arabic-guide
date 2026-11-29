@@ -21,13 +21,31 @@ import {
 } from "@/lib/workspace-data";
 import { regulationUpdate as updateData, regulationUpdateMessage } from "@/lib/regulation-update";
 import { DEFAULT_LAND_USE, DEFAULT_PROJECT_TYPE, landUseNotice, type LandUse } from "@/lib/land-use";
+import type { RegulatoryEngineResult } from "@/lib/regulatory-engine";
 
 type Message = { from: "user" | "ai"; text: string };
+const ALL_CHAT_REFERENCES: SourceReference[] = [
+  { documentId: "parcel", page: 1 },
+  { documentId: "residential", page: 18 },
+  { documentId: "sb-t31", page: 7 },
+  { documentId: "sb-sustainability", page: 9 },
+  { documentId: "wh-t41", page: 67 },
+  { documentId: "rcrc-subdivision", page: 8 },
+];
+
+function formatEngineReview(result: RegulatoryEngineResult): string {
+  const sol = result.solution;
+  return `اكتملت **المعالجة الذكية للاشتراطات** للقطعة **${result.parcel.number} — ${result.parcel.district}** (${result.parcel.area} م²، ${result.parcel.landUse} · ${result.parcel.projectType}).\n\n**التحليل المكاني (GIS):** تقاطع جغرافي مع **${result.spatial.geographicalLayerCount} طبقات تنظيمية** و**${result.summaryCounts.referencesCount} مراجع منطبقة** (الحدود المكانية: ${result.parcel.demoNotice ?? 'موثقة'}) — ولا يُعد التداخل الجغرافي تعارضًا تلقائيًا.\n\n**الأولويات والاستثناءات الموثقة:** استُبعد دليل تقسيمات الأراضي (2026) بموجب الاستثناء الصريح للأكواد الخاصة (القسم 1.2) [6]، مع استمرار إلزامية كود البناء السعودي والسلامة في كلا الكودين [4] [5].\n\n**الحل العمراني المقترح من بُنيان:** ارتفاع أقصى **${sol.recommendedHeightM} م** (${sol.floorsLabel}) [3] [5]، نسبة تغطية **${sol.maxCoverageLabel}** (مسطح قابل للبناء **${sol.buildableFootprintArea} م²**)، فناء داخلي إلزامي ≥ **${sol.courtyardMinArea} م²** [5]، وشهادة استدامة **Mostadam Green** الإلزامية [4].\n\n**بند مشروط قيد التحقق:** لا يوجد نص صريح يرتّب أولوية المسار الرياضي على وادي حنيفة أو العكس في ارتفاع سور الجيران (2 م مقابل 3 م) [3] [5]؛ لذا اقترح بُنيان بدائل تصميمية عملية يمكنك التبديل بينها في «المعالجة الذكية للاشتراطات» لتحديث النموذج ثلاثي الأبعاد فورًا.`;
+}
+
 export function Assistant({
   active,
   selectionId,
   landUse = DEFAULT_LAND_USE,
   projectType = DEFAULT_PROJECT_TYPE,
+  engineResult = null,
+  alternativeId,
+  onOpenReasoning,
   onOpen3D,
   onRetrieve,
   onSource,
@@ -43,6 +61,9 @@ export function Assistant({
   selectionId: string | null;
   landUse?: LandUse;
   projectType?: string;
+  engineResult?: RegulatoryEngineResult | null;
+  alternativeId?: string;
+  onOpenReasoning?: () => void;
   onOpen3D: () => void;
   onRetrieve: () => void | Promise<void>;
   onReviewError?: (message: string | null) => void;
@@ -60,7 +81,7 @@ export function Assistant({
   const chat = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      body: { selectionId, landUse, projectType },
+      body: { selectionId, landUse, projectType, ...(alternativeId ? { alternativeId } : {}) },
     }),
   });
   const generating = chat.status === "submitted" || chat.status === "streaming";
@@ -73,8 +94,19 @@ export function Assistant({
     retrieve = useRef(onRetrieve),
     seenPlan = useRef<number | null>(null);
   retrieve.current = onRetrieve;
+  const engineRef = useRef(engineResult);
+  engineRef.current = engineResult;
   const reportError = useRef(onReviewError);
   reportError.current = onReviewError;
+  const isSbWhScenario = selectionId?.startsWith("104:") ?? false;
+  const activeSteps = isSbWhScenario
+    ? [
+        "1. تحديد الاشتراطات المنطبقة عبر التحليل المكاني (GIS).",
+        "2. تحليل التداخلات والتعارضات بين كود المسار الرياضي وكود وادي حنيفة.",
+        "3. تحديد الأولوية التنظيمية والاستثناءات الموثقة.",
+        "4. توليد الحل العمراني الموحّد وتحديث النموذج ثلاثي الأبعاد.",
+      ]
+    : conversation.steps;
   useEffect(() => {
     if (!active || !shouldStartReview(selectionId, reviewed.current)) return;
     reviewed.current = selectionId;
@@ -95,7 +127,7 @@ export function Assistant({
     let index = 0;
     const advance = () => {
       if (stopped) return;
-      if (index < conversation.steps.length) {
+      if (index < activeSteps.length) {
         setStep(index++);
         timer.current = setTimeout(advance, 500);
       } else {
@@ -103,9 +135,13 @@ export function Assistant({
           if (stopped) return;
           finished = true; clearTimeout(deadline);
           setBusy(false); setStep(null); setCompleted(true);
-          const base = conversation.scenarios.find(s => s.id === 'regulations')?.response ?? '';
-          const notice = landUseNotice(landUse, projectType);
-          setMessages(m => [...m, { from: 'ai', text: notice ? `${notice}\n\n${base}` : base }]);
+          if (isSbWhScenario && engineRef.current) {
+            setMessages(m => [...m, { from: 'ai', text: formatEngineReview(engineRef.current!) }]);
+          } else {
+            const base = conversation.scenarios.find(s => s.id === 'regulations')?.response ?? '';
+            const notice = landUseNotice(landUse, projectType);
+            setMessages(m => [...m, { from: 'ai', text: notice ? `${notice}\n\n${base}` : base }]);
+          }
         };
         try {
           const response = conversation.scenarios.find(s => s.id === 'regulations')?.response;
@@ -258,12 +294,8 @@ export function Assistant({
                           </td>
                         ),
                         a: ({ href, children }) => {
-                          const ref =
-                            href === "#source-1"
-                              ? { documentId: "parcel", page: 1 }
-                              : href === "#source-2"
-                                ? { documentId: "residential", page: 18 }
-                                : null;
+                          const match = href?.match(/^#source-([1-6])$/);
+                          const ref = match ? (ALL_CHAT_REFERENCES[Number(match[1]) - 1] ?? null) : null;
                           return ref ? (
                             <Button
                               variant="ghost"
@@ -279,32 +311,32 @@ export function Assistant({
                         },
                       }}
                     >
-                      {part.text.replace(/\[([12])\](?!\()/g, "[$1](#source-$1)")}
+                      {part.text.replace(/\[([1-6])\](?!\()/g, "[$1](#source-$1)")}
                     </MessageResponse>
                   ) : null,
                 )}
                 {message.role === "assistant" && (
                   <div className="flex flex-wrap gap-2 text-xs">
-                    {[1, 2]
+                    {[1, 2, 3, 4, 5, 6]
                       .filter((n) =>
                         message.parts.some((p) => p.type === "text" && p.text.includes(`[${n}]`)),
                       )
-                      .map((n) => (
+                      .map((n) => {
+                        const ref = ALL_CHAT_REFERENCES[n - 1];
+                        const doc = sources.find((s) => s.id === ref?.documentId);
+                        if (!ref || !doc) return null;
+                        return (
                         <Button
                           key={n}
                           variant="ghost"
                           className="h-auto whitespace-normal px-1 py-0 text-sand"
-                          aria-label={`مصدر Claude، صفحة ${n === 1 ? 1 : 18}`}
-                          onClick={() =>
-                            onSource({
-                              documentId: n === 1 ? "parcel" : "residential",
-                              page: n === 1 ? 1 : 18,
-                            })
-                          }
+                          aria-label={`مصدر Claude، صفحة ${ref.page}`}
+                          onClick={() => onSource(ref)}
                         >
-                          {n === 1 ? "نظام القطعة — صفحة 1" : "اشتراطات المباني السكنية — صفحة 18"}
+                          {n === 1 ? "نظام القطعة — صفحة 1" : n === 2 ? "اشتراطات المباني السكنية — صفحة 18" : `${doc.title} — صفحة ${ref.page}`}
                         </Button>
-                      ))}
+                        );
+                      })}
                   </div>
                 )}
               </MessageContent>
@@ -329,21 +361,28 @@ export function Assistant({
                 <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />
                 جاري مراجعة الاشتراطات العمرانية...
               </div>
-              <div className="text-ivory/60">{conversation.steps[step]}</div>
+              <div className="text-ivory/60">{activeSteps[step]}</div>
             </div>
           ) : null}
           {completed && (
-            <details className="text-[11px] text-ivory/55">
-              <summary className="flex cursor-pointer list-none items-center gap-1">
-                <ChevronDown className="h-3 w-3" />
-                تمت مراجعة المصادر التنظيمية
-              </summary>
-              <ol className="ps-4">
-                {conversation.steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
-            </details>
+            <div className="space-y-2">
+              <details className="text-[11px] text-ivory/55">
+                <summary className="flex cursor-pointer list-none items-center gap-1">
+                  <ChevronDown className="h-3 w-3" />
+                  تمت مراجعة المصادر التنظيمية
+                </summary>
+                <ol className="ps-4">
+                  {activeSteps.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ol>
+              </details>
+              {isSbWhScenario && onOpenReasoning && (
+                <Button type="button" variant="ghost" size="sm" onClick={onOpenReasoning} className="h-7 bg-olive/25 px-3 text-xs text-ivory hover:bg-olive/45">
+                  فتح المعالجة الذكية والحل العمراني المقترح
+                </Button>
+              )}
+            </div>
           )}
         </div>
         {generating && (
@@ -385,10 +424,7 @@ export function Assistant({
 }
 
 function CitedAnswer({ text, onSource }: { text: string; onSource: (s: SourceReference) => void }) {
-  const references: SourceReference[] = [
-    { documentId: "parcel", page: 1 },
-    { documentId: "residential", page: 18 },
-  ];
+  const references = ALL_CHAT_REFERENCES;
   const used = [...new Set([...text.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])))];
   const citation = (number: number, label: string) => {
     const reference = references[number - 1];

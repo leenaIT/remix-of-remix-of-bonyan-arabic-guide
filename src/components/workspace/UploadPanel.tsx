@@ -8,13 +8,14 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { BlueprintPdfDialog } from './BlueprintPdfDialog';
 import { cn } from '@/lib/utils';
 import type { SourceReference } from '@/lib/workspace-data';
+import type { RegulatoryEngineResult } from '@/lib/regulatory-engine';
 import { blueprintSample, blueprintDocuments, blueprintReferences, evaluateFinding, formatArea, formatPercent, isPreparedSample, type BlueprintFindingId, type BlueprintScene, type BlueprintVersion } from '@/lib/blueprint-sample';
 
 type Phase = 'idle' | 'checking' | 'ready' | 'analyzing' | 'analyzed' | 'fixing' | 'fixed';
 const ANALYSIS_MS = 2200, FIX_MS = 1400;
 const PdfCanvas = lazy(() => import('./PdfCanvas'));
 
-export function UploadPanel({ onAnalysis, onSource, onBlueprint }: { active: boolean; onAnalysis?: (supported: boolean) => void; onSource?: (ref: SourceReference) => void; onBlueprint?: (scene: BlueprintScene | null) => void }) {
+export function UploadPanel({ onAnalysis, onSource, onBlueprint, engineResult = null }: { active: boolean; onAnalysis?: (supported: boolean) => void; onSource?: (ref: SourceReference) => void; onBlueprint?: (scene: BlueprintScene | null) => void; engineResult?: RegulatoryEngineResult | null }) {
   const [file, setFile] = useState<File | null>(null), [url, setUrl] = useState<string | null>(null), [name, setName] = useState<string | null>(null);
   const [sample, setSample] = useState(false), [phase, setPhase] = useState<Phase>('idle');
   const [isolate, setIsolate] = useState<number | null>(null), [roof, setRoof] = useState(true);
@@ -49,6 +50,12 @@ export function UploadPanel({ onAnalysis, onSource, onBlueprint }: { active: boo
 
   return <section className="glass shrink-0 rounded-2xl p-2.5">
     <div className="mb-2 flex items-center justify-between gap-2 text-sm font-semibold"><span>تحليل المخطط الهندسي</span><span className="text-[10px] font-normal text-ivory/50">PDF · PNG · JPG</span></div>
+    {engineResult?.solution.available && engineResult.parcel.number === '104' && (
+      <div className="mb-2 rounded-lg border border-olive/30 bg-olive/10 px-2.5 py-1.5 text-[10px] leading-relaxed text-ivory/85">
+        <strong className="text-sand">مرجعية الفحص الموحّدة (قطعة 104): </strong>
+        تغطية ≤ {Math.round(engineResult.solution.maxCoverageRatio * 100)}% · ارتفاع ≤ {engineResult.solution.recommendedHeightM} م · فناء ≥ {engineResult.solution.courtyardMinArea} م² · تطبق جميع الأكواد الإلزامية مجتمعة دون استثناء.
+      </div>
+    )}
     <input ref={input} type="file" aria-label="رفع المخطط" accept=".pdf,.png,.jpg,.jpeg" className="hidden" onChange={e => { const selected = e.target.files?.[0]; if (selected) void upload(selected); }} />
     {phase === 'idle' ? <div onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const selected = e.dataTransfer.files[0]; if (selected) void upload(selected); }} className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-ivory/25 p-3 text-xs text-ivory/70">
       <p className="w-full leading-relaxed text-ivory/80">ارفع مخططك لعرضه ثلاثي الأبعاد وفحص مطابقته للاشتراطات.</p>

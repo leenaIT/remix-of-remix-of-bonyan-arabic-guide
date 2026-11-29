@@ -12,5 +12,55 @@
     "authority": "وزارة البلديات والإسكان",
     "url": "/__l5e/assets-v1/216e8412-1a77-4037-ac8e-f5aa25be9ecb/bunyan-residential-regulations.pdf",
     "pages": 42
+  },
+  {
+    "id": "sb-t31",
+    "title": "الكود العمراني للمسار الرياضي — الدليل التطبيقي T3.1 (فلل ومنازل فناء)",
+    "authority": "مؤسسة المسار الرياضي (SBF)",
+    "url": "/__l5e/assets-v1/bdbd82ec-3ffb-42d7-b0c2-465ccac6bc9f/sb-design-code-t31.pdf",
+    "officialUrl": "https://sportsboulevard.sa/uploads/2022/05/SB-T3.1-1.pdf",
+    "version": "الإصدار 1.0 / 2022",
+    "effectiveDate": "2022-07-21",
+    "pages": 32
+  },
+  {
+    "id": "sb-t51",
+    "title": "الكود العمراني للمسار الرياضي — الدليل التطبيقي T5.1 (متعدد الاستخدامات)",
+    "authority": "مؤسسة المسار الرياضي (SBF)",
+    "url": "/__l5e/assets-v1/d0852ccf-1529-4124-a2b4-b15b97501593/sb-design-code-t51.pdf",
+    "officialUrl": "https://sportsboulevard.sa/uploads/2022/05/SB-T5.1-1.pdf",
+    "version": "الإصدار 1.0 / 2022",
+    "effectiveDate": "2022-07-21",
+    "pages": 36
+  },
+  {
+    "id": "sb-sustainability",
+    "title": "دليل الاستدامة للكود العمراني للمسار الرياضي — الإصدار 1.0",
+    "authority": "مؤسسة المسار الرياضي (SBF)",
+    "url": "/__l5e/assets-v1/d004f8cf-ffe0-4e17-a656-cb6e741d143d/sb-sustainability-manual-v1.pdf",
+    "officialUrl": "https://sportsboulevard.sa/uploads/2024/07/AsIssued_Sustainability-Manual_V11_240703.pdf",
+    "version": "الإصدار 1.0 (يوليو 2024)",
+    "effectiveDate": "2025-01-04",
+    "pages": 16
+  },
+  {
+    "id": "wh-t41",
+    "title": "الكود العمراني لمنطقة وادي حنيفة — المقطع الحضري T4.1 (الإصدار 2.1)",
+    "authority": "الهيئة الملكية لمدينة الرياض (RCRC)",
+    "url": "/__l5e/assets-v1/65e6649e-31b2-4a3d-895c-2361375b7c0b/wadi-hanifa-t41-v21.pdf",
+    "officialUrl": "https://www.rcrc.gov.sa/static/app/uploads/2025/04/T4.1-2.pdf",
+    "version": "الإصدار 2.1 / 2023",
+    "effectiveDate": "2023-01-01",
+    "pages": 99
+  },
+  {
+    "id": "rcrc-subdivision",
+    "title": "دليل ضوابط وموجهات إعداد مخططات تقسيمات الأراضي بمدينة الرياض",
+    "authority": "الهيئة الملكية لمدينة الرياض (RCRC)",
+    "url": "/__l5e/assets-v1/e56b70be-35b2-4d6d-8a22-91a584f75d55/rcrc-land-subdivision-2026.pdf",
+    "officialUrl": "https://www.rcrc.gov.sa/static/app/uploads/2026/11/Land_Subdivision_Manual-1.pdf",
+    "version": "إصدار نوفمبر 2026",
+    "effectiveDate": "2026-11-09",
+    "pages": 122
   }
 ]

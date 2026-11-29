@@ -20,9 +20,14 @@ import {
 } from "./run-id.server";
 
 const input = z.object({
-  selectionId: z.string().min(1).max(160).refine((id) => id.startsWith("725:")),
+  selectionId: z
+    .string()
+    .min(1)
+    .max(160)
+    .refine((id) => id.startsWith("725:") || id.startsWith("104:")),
   landUse: z.enum(LAND_USES).optional(),
   projectType: z.string().trim().min(1).max(80).optional(),
+  alternativeId: z.string().trim().min(1).max(60).optional(),
   messages: z
     .array(
       z.object({
@@ -119,7 +124,12 @@ export async function handleChat(request: Request) {
   });
   const result = streamText({
     model: provider(CLAUDE_MODEL),
-    system: groundingPrompt({ landUse, projectType }),
+    system: groundingPrompt({
+      landUse,
+      projectType,
+      parcelNumber: body.selectionId.split(":")[0],
+      ...(body.alternativeId ? { alternativeId: body.alternativeId } : {}),
+    }),
     messages: await convertToModelMessages(body.messages as UIMessage[]),
     maxOutputTokens: 2500,
     maxRetries: 0,
