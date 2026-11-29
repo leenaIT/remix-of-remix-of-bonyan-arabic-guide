@@ -25,7 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { saveProject } from '@/lib/saved-projects.functions';
 import { projectCredential, type SavedProject } from '@/lib/saved-projects';
-import { DEFAULT_LAND_USE, DEFAULT_PROJECT_TYPE, defaultProjectTypeForLandUse, LAND_USES, OFFICIAL_PARCEL_CLASSIFICATION, OFFICIAL_PARCEL_LAND_USE, projectTypesForLandUse, type LandUse } from '@/lib/land-use';
+import { DEFAULT_LAND_USE, changeLandUse, SELECTABLE_LAND_USES, OFFICIAL_PARCEL_CLASSIFICATION, OFFICIAL_PARCEL_LAND_USE, projectTypesForLandUse, type LandUse, type LandUseSelection } from '@/lib/land-use';
 import { useSavedProjects } from '@/lib/use-saved-projects';
 import { useRegulationUpdateNotice } from '@/lib/use-regulation-update-notice';
 import { regulationUpdate, REGULATION_UPDATE_REVIEW } from '@/lib/regulation-update';
@@ -63,9 +63,9 @@ function Workspace() {
   const saved = useSavedProjects();
   const save = useServerFn(saveProject);
   const [projectName, setProjectName] = useState('');
-  const [landUse, setLandUse] = useState<LandUse>(DEFAULT_LAND_USE);
-  const [projectType, setProjectType] = useState<string>(DEFAULT_PROJECT_TYPE);
-  const [parcelSelections, setParcelSelections] = useState<Record<string, { landUse: LandUse; projectType: string }>>({});
+  const [landUse, setLandUse] = useState<LandUseSelection>('');
+  const [projectType, setProjectType] = useState<string>('');
+  const [parcelSelections, setParcelSelections] = useState<Record<string, { landUse: LandUseSelection; projectType: string }>>({});
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const confirmationId = useRef<string | null>(null);
@@ -92,8 +92,8 @@ function Workspace() {
     if (next.id !== location.id) {
       const remembered = parcelSelections[next.id];
       confirmationId.current = null; setCurrentProject(null); setProjectName('');
-      setLandUse(remembered?.landUse ?? DEFAULT_LAND_USE);
-      setProjectType(remembered?.projectType ?? DEFAULT_PROJECT_TYPE);
+      setLandUse(remembered?.landUse ?? '');
+      setProjectType(remembered?.projectType ?? '');
     }
     if (next.id !== location.id) { setRetrieved(false); setSelectedElement(null); setSource(null); setPlanEvent(null); setBlueprint(null); setOpen(false); setStage('land'); }
     else setStage(current => current === 'map' ? 'land' : current);
@@ -101,9 +101,9 @@ function Workspace() {
     if (move) setMapTarget(current => ({ location: next, id: (current?.id ?? 0) + 1 }));
   };
   const updateLandUse = (next: LandUse) => {
-    const nextType = defaultProjectTypeForLandUse(next);
-    setLandUse(next); setProjectType(nextType);
-    setParcelSelections(prev => ({ ...prev, [location.id]: { landUse: next, projectType: nextType } }));
+    const selection = changeLandUse(next);
+    setLandUse(selection.landUse); setProjectType(selection.projectType);
+    setParcelSelections(prev => ({ ...prev, [location.id]: selection }));
   };
   const updateProjectType = (nextType: string) => {
     setProjectType(nextType);
@@ -140,7 +140,7 @@ function Workspace() {
   ];
   const land = currentProject?.payload.landDetails ?? selectedLand;
   const confirmProject = async () => {
-    if (savingRef.current || !canActivateWorkspace(stage, projectType, landUse)) return;
+    if (savingRef.current || !landUse || !canActivateWorkspace(stage, projectType, landUse)) return;
     savingRef.current = true; setSaving(true);
     try {
       confirmationId.current ??= crypto.randomUUID();
@@ -155,7 +155,7 @@ function Workspace() {
     finally { savingRef.current = false; setSaving(false); }
   };
   const [firstCoverage, secondCoverage] = regulations.verifiedDisplayParameters.coverageScenarios;
-  const activeLandUse = currentProject?.payload.project.landUse ?? landUse;
+  const activeLandUse = currentProject?.payload.project.landUse ?? (landUse || DEFAULT_LAND_USE);
   const activeProjectType = currentProject?.payload.project.type ?? projectType;
   const projectTypes = projectTypesForLandUse(landUse);
   const props = { parcel: bounds, parcelPolygon: polygon, setbacks: { front: 0, rear: 0, side: 0 }, maxHeight: 0, layers: { envelope: false, restricted: false, unresolved: retrieved, building: retrieved, context: false, dims: false }, view, building: null,
@@ -187,11 +187,14 @@ function Workspace() {
             <label className="block text-sm font-semibold" htmlFor="land-use-trigger">استخدام الأرض</label>
             <Select dir="rtl" value={landUse} onValueChange={value => updateLandUse(value as LandUse)}>
               <SelectTrigger id="land-use-trigger" aria-label="استخدام الأرض" className="border-ivory/15 bg-ivory/5 text-ivory focus:ring-olive"><SelectValue placeholder="اختر استخدام الأرض" /></SelectTrigger>
-              <SelectContent dir="rtl" className="glass border-ivory/15 bg-forest/95 text-ivory">{LAND_USES.map(option => <SelectItem key={option} value={option} className="text-ivory focus:bg-ivory/10 focus:text-ivory">{option}</SelectItem>)}</SelectContent>
+              <SelectContent dir="rtl" className="glass border-ivory/15 bg-forest/95 text-ivory">{SELECTABLE_LAND_USES.map(option => <SelectItem key={option} value={option} className="text-ivory focus:bg-ivory/10 focus:text-ivory">{option}</SelectItem>)}</SelectContent>
             </Select>
-            <h3 className="text-sm font-semibold">نوع المشروع</h3>
-            <div className="space-y-2" role="radiogroup" aria-label="نوع المشروع">{projectTypes.map(type => <label key={type} className="flex cursor-pointer items-center gap-2 rounded-lg bg-ivory/5 p-3 text-sm"><input type="radio" name="projectType" checked={projectType === type} onChange={() => updateProjectType(type)} />{type}</label>)}</div>
-            <Button className="w-full bg-olive hover:bg-olive/80" disabled={saving} onClick={confirmProject}>{saving ? "جاري الحفظ…" : "تأكيد المشروع"}</Button>
+            <label className="block text-sm font-semibold" htmlFor="project-type-trigger">نوع المشروع</label>
+            <Select dir="rtl" value={projectType} onValueChange={updateProjectType} disabled={!landUse}>
+              <SelectTrigger id="project-type-trigger" aria-label="نوع المشروع" className="border-ivory/15 bg-ivory/5 text-ivory focus:ring-olive"><SelectValue placeholder="اختر نوع المشروع" /></SelectTrigger>
+              <SelectContent dir="rtl" className="glass border-ivory/15 bg-forest/95 text-ivory">{projectTypes.map(type => <SelectItem key={type} value={type} className="text-ivory focus:bg-ivory/10 focus:text-ivory">{type}</SelectItem>)}</SelectContent>
+            </Select>
+            <Button className="w-full bg-olive hover:bg-olive/80" disabled={saving || !canActivateWorkspace(stage, projectType, landUse)} onClick={confirmProject}>{saving ? "جاري الحفظ…" : "تأكيد المشروع"}</Button>
           </div>}
           {active && <>
             <div className="mt-4 space-y-1 text-xs text-sand"><div>المشروع: {projectName || activeProjectType}</div><div className="text-ivory/70">استخدام الأرض: {activeLandUse} · {activeProjectType}</div></div>

@@ -12,6 +12,12 @@ export const LAND_USES = [
 ] as const;
 
 export type LandUse = (typeof LAND_USES)[number];
+// Retain legacy values for saved snapshots; only these uses are offered for new projects.
+export const SELECTABLE_LAND_USES = ['سكني', 'تجاري', 'سكني تجاري (استخدام مختلط)'] as const;
+export type LandUseSelection = LandUse | '';
+export function changeLandUse(landUse: LandUse): { landUse: LandUse; projectType: string } {
+  return { landUse, projectType: '' };
+}
 export const DEFAULT_LAND_USE: LandUse = 'سكني';
 export const DEFAULT_PROJECT_TYPE = 'فيلا سكنية';
 export const OFFICIAL_PARCEL_LAND_USE: LandUse = 'سكني';
@@ -19,8 +25,8 @@ export const OFFICIAL_PARCEL_CLASSIFICATION = 'سكني فقط (فلل سكني�
 
 export const PROJECT_TYPES_BY_LAND_USE: Record<LandUse, readonly [string, ...string[]]> = {
   'سكني': ['فيلا سكنية', 'دوبلكس', 'عمارة سكنية'],
-  'تجاري': ['مبنى تجاري', 'معرض تجاري', 'مجمع تجاري'],
-  'سكني تجاري (استخدام مختلط)': ['عمارة سكنية تجارية', 'مجمع متعدد الاستخدامات'],
+  'تجاري': ['مبنى تجاري', 'محلات تجارية', 'مكاتب إدارية'],
+  'سكني تجاري (استخدام مختلط)': ['مبنى سكني تجاري', 'عمارة سكنية مع محلات تجارية'],
   'مكتبي / إداري': ['مبنى إداري / مكتبي', 'مقر شركة'],
   'صناعي': ['مستودع / مخزن', 'مصنع / ورشة صناعية'],
   'زراعي': ['منشأة زراعية', 'استراحة زراعية'],
@@ -30,8 +36,8 @@ export const PROJECT_TYPES_BY_LAND_USE: Record<LandUse, readonly [string, ...str
   'استخدامات أخرى': ['مشروع خاص'],
 };
 
-export function projectTypesForLandUse(landUse: LandUse): readonly [string, ...string[]] {
-  return PROJECT_TYPES_BY_LAND_USE[landUse];
+export function projectTypesForLandUse(landUse: LandUseSelection): readonly string[] {
+  return landUse ? PROJECT_TYPES_BY_LAND_USE[landUse] : [];
 }
 
 export function defaultProjectTypeForLandUse(landUse: LandUse): string {
@@ -39,7 +45,9 @@ export function defaultProjectTypeForLandUse(landUse: LandUse): string {
 }
 
 export function isProjectTypeForLandUse(landUse: LandUse, projectType: string): boolean {
-  return PROJECT_TYPES_BY_LAND_USE[landUse].includes(projectType);
+  const legacyTypes = landUse === 'تجاري' ? ['معرض تجاري', 'مجمع تجاري']
+    : landUse === 'سكني تجاري (استخدام مختلط)' ? ['عمارة سكنية تجارية', 'مجمع متعدد الاستخدامات'] : [];
+  return PROJECT_TYPES_BY_LAND_USE[landUse].includes(projectType) || legacyTypes.includes(projectType);
 }
 
 export function landUseNotice(landUse: LandUse, projectType: string): string | null {

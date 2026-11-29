@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_LAND_USE,
   DEFAULT_PROJECT_TYPE,
-  LAND_USES,
+  SELECTABLE_LAND_USES,
+  changeLandUse,
   OFFICIAL_PARCEL_CLASSIFICATION,
   defaultProjectTypeForLandUse,
   isProjectTypeForLandUse,
@@ -12,19 +13,42 @@ import {
 import { canActivateWorkspace } from './workspace-data';
 
 describe('land use selection rules', () => {
-  it('lists all 10 requested land uses in order', () => {
-    expect(LAND_USES).toEqual([
+  it('offers only the three requested land uses in order', () => {
+    expect(SELECTABLE_LAND_USES).toEqual([
       'سكني',
       'تجاري',
       'سكني تجاري (استخدام مختلط)',
-      'مكتبي / إداري',
-      'صناعي',
-      'زراعي',
-      'خدمي',
-      'ترفيهي',
-      'مرافق عامة',
-      'استخدامات أخرى',
     ]);
+  });
+
+  it('offers the exact residential project types', () => {
+    expect(projectTypesForLandUse('سكني')).toEqual(['فيلا سكنية', 'دوبلكس', 'عمارة سكنية']);
+  });
+
+  it('offers the exact commercial project types', () => {
+    expect(projectTypesForLandUse('تجاري')).toEqual(['مبنى تجاري', 'محلات تجارية', 'مكاتب إدارية']);
+  });
+
+  it('offers the exact mixed-use project types', () => {
+    expect(projectTypesForLandUse('سكني تجاري (استخدام مختلط)')).toEqual(['مبنى سكني تجاري', 'عمارة سكنية مع محلات تجارية']);
+  });
+
+  it('clears project type when land use changes', () => {
+    expect(changeLandUse('تجاري')).toEqual({ landUse: 'تجاري', projectType: '' });
+  });
+
+  it('requires land use and project type before confirmation', () => {
+    expect(projectTypesForLandUse('')).toEqual([]);
+    expect(canActivateWorkspace('project', 'فيلا سكنية', '')).toBe(false);
+    expect(canActivateWorkspace('project', '', 'سكني')).toBe(false);
+    expect(canActivateWorkspace('project', 'مكاتب إدارية', 'تجاري')).toBe(true);
+    expect(canActivateWorkspace('project', 'مكاتب إدارية', 'سكني')).toBe(false);
+  });
+
+  it('keeps old saved project combinations readable but excludes them from new confirmations', () => {
+    expect(isProjectTypeForLandUse('تجاري', 'معرض تجاري')).toBe(true);
+    expect(isProjectTypeForLandUse('سكني تجاري (استخدام مختلط)', 'مجمع متعدد الاستخدامات')).toBe(true);
+    expect(canActivateWorkspace('project', 'معرض تجاري', 'تجاري')).toBe(false);
   });
 
   it('adapts project types to the selected land use and validates combinations', () => {
