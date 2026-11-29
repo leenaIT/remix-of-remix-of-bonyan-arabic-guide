@@ -1,27 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1795139191493,
-      "tag": "0000_ai_safety",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1795192308294,
-      "tag": "0001_create_saved_projects",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1795192494083,
-      "tag": "0002_deduplicate_project_confirmations",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }
