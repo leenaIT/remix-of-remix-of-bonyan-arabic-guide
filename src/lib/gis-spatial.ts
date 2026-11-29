@@ -6,17 +6,32 @@ export type GeoPolygonGeometry = { type: 'Polygon'; coordinates: GeoRing[] };
 export type GeoMultiPolygonGeometry = { type: 'MultiPolygon'; coordinates: GeoRing[][] };
 export type RegulatoryGeometry = GeoPolygonGeometry | GeoMultiPolygonGeometry;
 
+export type GisLabelAnchor = {
+  label: string;
+  position: [number, number]; // [lat, lng]
+  minZoom: number;
+};
+
 export type RegulatoryGisLayer = {
   id: string;
   regulationId: string;
   name: string;
   shortName: string;
+  codeBadge: string;
   authority: string;
   category: string;
   color: string;
+  colorToken: string;
   fillOpacity: number;
   minZoom: number;
+  labelMinZoom: number;
   verificationStatus: string;
+  requirementsSummary: string[];
+  referenceDocumentId: string | null;
+  referencePage: number;
+  referenceTitle: string;
+  officialUrl: string;
+  labelAnchors: GisLabelAnchor[];
   geometry: RegulatoryGeometry;
 };
 
@@ -35,8 +50,36 @@ export type SpatialAnalysisSummary = {
 };
 
 export const regulatoryGisNotice = gisData.notice;
+export const regulatoryGisColorNotice = gisData.colorNotice;
 export const regulatoryGisMethodology = gisData.methodology;
 export const regulatoryGisLayers = gisData.layers as unknown as RegulatoryGisLayer[];
+
+const layerById = new Map<string, RegulatoryGisLayer>(regulatoryGisLayers.map(layer => [layer.id, layer]));
+
+export function getGisLayerById(id: string | null | undefined): RegulatoryGisLayer | undefined {
+  return id ? layerById.get(id) : undefined;
+}
+
+export function getGisColorForLayer(gisLayerId: string | null | undefined): string | null {
+  return getGisLayerById(gisLayerId)?.color ?? null;
+}
+
+/** Finds all visible regulatory layers covering a clicked [lng, lat] point, topmost-first. */
+export function findLayersAtPoint(
+  point: GeoPosition,
+  visibleIds?: readonly string[],
+  layers: readonly RegulatoryGisLayer[] = regulatoryGisLayers,
+): RegulatoryGisLayer[] {
+  const visibleSet = visibleIds ? new Set(visibleIds) : null;
+  const hits: RegulatoryGisLayer[] = [];
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const layer = layers[i];
+    if (!layer) continue;
+    if (visibleSet && !visibleSet.has(layer.id)) continue;
+    if (pointInGeometry(point, layer.geometry)) hits.push(layer);
+  }
+  return hits;
+}
 
 /** Standard ray-casting test for a point [lng, lat] inside a single linear ring. */
 export function pointInRing(point: GeoPosition, ring: readonly number[][]): boolean {

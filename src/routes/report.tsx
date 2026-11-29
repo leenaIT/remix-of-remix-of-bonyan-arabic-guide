@@ -8,6 +8,7 @@ import { demoProject as P, requirements, conflicts, violations, DEMO_NOTICE } fr
 import { computeEnvelope } from "@/lib/geometry";
 import { readActiveReportSnapshot, type StoredReportSnapshot } from "@/lib/active-report";
 import { analyzeParcelRegulations } from "@/lib/regulatory-engine";
+import { getGisColorForLayer } from "@/lib/gis-spatial";
 import { sportsBoulevardWadiHanifaParcel } from "@/lib/map-locations";
 import { seo } from "@/lib/seo";
 import { Download } from "lucide-react";
@@ -79,7 +80,12 @@ function Report() {
             <tbody>
               {activeResult.spatial.intersections.map(hit => (
                 <tr key={hit.layer.id} className="border-b">
-                  <td className="py-2 font-medium">{hit.layer.name}</td>
+                  <td className="py-2 font-medium">
+                    <span className="inline-flex items-center gap-2">
+                      <span className="h-3 w-3 shrink-0 rounded-[3px] border-2" style={{ backgroundColor: `${hit.layer.color}66`, borderColor: hit.layer.color }} aria-hidden="true" />
+                      <span>{hit.layer.name}</span>
+                    </span>
+                  </td>
                   <td className="text-xs">{hit.layer.authority}</td>
                   <td className="font-semibold">{hit.overlapPercent}%</td>
                   <td className="text-xs text-muted-foreground">{hit.layer.verificationStatus}</td>
@@ -93,14 +99,22 @@ function Report() {
           <table className="w-full text-sm">
             <thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 text-right">المرجع التنظيمي</th><th className="text-right">الجهة المصدرة</th><th className="text-right">الإصدار والفقرة</th><th className="text-right">حالة الانطباق</th></tr></thead>
             <tbody>
-              {activeResult.applicableReferences.map(ref => (
+              {activeResult.applicableReferences.map(ref => {
+                const layerColor = getGisColorForLayer(ref.gisLayerId);
+                return (
                 <tr key={ref.id} className="border-b">
-                  <td className="py-2 font-medium">{ref.name}</td>
+                  <td className="py-2 font-medium">
+                    <span className="inline-flex items-center gap-2">
+                      {layerColor && <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] border-2" style={{ backgroundColor: `${layerColor}66`, borderColor: layerColor }} aria-hidden="true" />}
+                      <span>{ref.name}</span>
+                    </span>
+                  </td>
                   <td className="text-xs">{ref.authority}</td>
                   <td className="text-xs">{ref.version} · {ref.clause} (ص {ref.page})</td>
                   <td><Pill tone={ref.applicabilityStatus === "مستثنى بنص تنظيمي موثق" ? "warn" : "ok"}>{ref.applicabilityStatus}</Pill></td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </Sec>

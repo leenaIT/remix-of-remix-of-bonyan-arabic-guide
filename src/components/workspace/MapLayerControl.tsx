@@ -1,45 +1,70 @@
-import { useState } from 'react';
-import { Layers, ChevronUp, ChevronDown, Compass, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Layers, ChevronUp, ChevronDown, Compass, Sparkles, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { regulatoryGisLayers, regulatoryGisNotice, type SpatialAnalysisSummary } from '@/lib/gis-spatial';
+import {
+  regulatoryGisColorNotice,
+  regulatoryGisLayers,
+  regulatoryGisNotice,
+  type RegulatoryGisLayer,
+  type SpatialAnalysisSummary,
+} from '@/lib/gis-spatial';
 import { sportsBoulevardWadiHanifaParcel, verifiedLocation, type MapLocation } from '@/lib/map-locations';
 
 export function MapLayerControl({
   visibleLayerIds,
   onToggleLayer,
+  onSetAllLayers,
   spatial,
   focusedLayerId,
   onFocusLayer,
+  onInspectLayer,
   onSelectLocation,
   onResetCityView,
 }: {
   visibleLayerIds: string[];
   onToggleLayer: (id: string) => void;
+  onSetAllLayers: (ids: string[]) => void;
   spatial: SpatialAnalysisSummary | null;
   focusedLayerId: string | null;
   onFocusLayer: (id: string | null) => void;
+  onInspectLayer: (layer: RegulatoryGisLayer) => void;
   onSelectLocation: (loc: MapLocation) => void;
   onResetCityView: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (window.innerWidth >= 1024) setOpen(true);
+  }, []);
   const hitMap = new Map((spatial?.intersections ?? []).map(i => [i.layer.id, i.overlapPercent]));
+  const allVisible = visibleLayerIds.length === regulatoryGisLayers.length;
 
   return (
-    <div className="pointer-events-auto absolute bottom-4 left-1/2 z-10 w-[min(340px,calc(100%-2rem))] -translate-x-1/2 max-[699px]:bottom-auto max-[699px]:left-4 max-[699px]:top-[108px] max-[699px]:w-[calc(100%-2rem)] max-[699px]:translate-x-0">
+    <div className="pointer-events-auto absolute bottom-3 left-1/2 z-10 w-[min(460px,calc(100%-2rem))] -translate-x-1/2 max-[699px]:bottom-auto max-[699px]:left-4 max-[699px]:top-[108px] max-[699px]:w-[calc(100%-2rem)] max-[699px]:translate-x-0">
       {open && (
-        <div className="glass mb-2 rounded-2xl p-3 text-xs text-ivory shadow-lg">
-          <div className="mb-2 flex items-center justify-between gap-2 border-b border-ivory/10 pb-2">
-            <span className="font-semibold">طبقات الخريطة التنظيمية (GIS)</span>
-            <span className="rounded-full bg-ivory/10 px-2 py-0.5 text-[10px] text-sand">{regulatoryGisNotice}</span>
+        <div className="glass mb-2 rounded-2xl p-2.5 text-xs text-ivory shadow-lg" role="region" aria-label="دليل الألوان والطبقات التنظيمية">
+          <div className="mb-2 flex items-center justify-between gap-2 border-b border-ivory/10 pb-1.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <span className="text-[11.5px] font-semibold">دليل الألوان والطبقات التنظيمية (GIS)</span>
+              <span className="rounded-full bg-warn/20 px-1.5 py-0.5 text-[9.5px] text-warn">{regulatoryGisNotice}</span>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => onSetAllLayers(allVisible ? [] : regulatoryGisLayers.map(l => l.id))}
+              className="h-6 shrink-0 bg-ivory/10 px-2 text-[10px] text-ivory hover:bg-ivory/20"
+            >
+              {allVisible ? <><EyeOff className="h-3 w-3" />إخفاء الكل</> : <><Eye className="h-3 w-3" />إظهار الكل</>}
+            </Button>
           </div>
-          <ul className="max-h-52 space-y-1.5 overflow-y-auto pe-1">
+          <ul className="grid grid-cols-2 gap-1.5 max-sm:grid-cols-1">
             {regulatoryGisLayers.map(layer => {
               const visible = visibleLayerIds.includes(layer.id);
               const overlap = hitMap.get(layer.id);
               const focused = focusedLayerId === layer.id;
               return (
-                <li key={layer.id} className={cn('flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors', focused ? 'bg-ivory/15' : 'bg-ivory/5')}>
+                <li key={layer.id} className={cn('flex items-center gap-1.5 rounded-lg border px-2 py-1 transition-colors', focused ? 'border-ivory/45 bg-ivory/15' : 'border-transparent bg-ivory/5')}>
                   <input
                     type="checkbox"
                     aria-label={`إظهار طبقة ${layer.shortName}`}
@@ -47,17 +72,27 @@ export function MapLayerControl({
                     onChange={() => onToggleLayer(layer.id)}
                     className="h-3.5 w-3.5 shrink-0 accent-olive"
                   />
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-sm border border-ivory/30" style={{ backgroundColor: layer.color }} />
+                  <span
+                    className="h-3 w-3 shrink-0 rounded-[3px] border-2"
+                    style={{ backgroundColor: `${layer.color}66`, borderColor: layer.color }}
+                    aria-hidden="true"
+                  />
                   <button
                     type="button"
-                    onClick={() => onFocusLayer(focused ? null : layer.id)}
-                    className="min-w-0 flex-1 text-right hover:text-sand"
+                    onClick={() => {
+                      if (focused) {
+                        onFocusLayer(null);
+                      } else {
+                        if (!visible) onToggleLayer(layer.id);
+                        onInspectLayer(layer);
+                      }
+                    }}
+                    className={cn('min-w-0 flex-1 text-right hover:text-sand', !visible && 'opacity-50')}
                   >
-                    <div className="truncate font-medium">{layer.shortName}</div>
-                    <div className="truncate text-[10px] text-ivory/55">{layer.category}</div>
+                    <div className="truncate text-[11px] font-medium leading-tight">{layer.shortName}</div>
                   </button>
                   {overlap != null && (
-                    <span className="shrink-0 rounded-full bg-olive/25 px-1.5 py-0.5 text-[10px] text-sand">
+                    <span className="shrink-0 rounded-full bg-olive/30 px-1.5 py-0.5 text-[9.5px] font-semibold text-sand">
                       {overlap}%
                     </span>
                   )}
@@ -65,7 +100,8 @@ export function MapLayerControl({
               );
             })}
           </ul>
-          <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-ivory/10 pt-2">
+          <p className="mt-1.5 text-[9.5px] leading-relaxed text-ivory/55">{regulatoryGisColorNotice}</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5 border-t border-ivory/10 pt-1.5">
             <Button
               type="button"
               variant="ghost"
@@ -107,7 +143,7 @@ export function MapLayerControl({
           className="glass h-8 rounded-full px-3 text-xs text-ivory hover:bg-forest/90 hover:text-sand"
         >
           <Layers className="h-3.5 w-3.5 text-sand" />
-          <span>الطبقات التنظيمية ({visibleLayerIds.length}/{regulatoryGisLayers.length})</span>
+          <span>دليل الألوان والطبقات ({visibleLayerIds.length}/{regulatoryGisLayers.length})</span>
           {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
         </Button>
         <Button

@@ -1,6 +1,7 @@
 import { BookOpen, Layers, CheckCircle2, AlertTriangle, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { getGisColorForLayer } from '@/lib/gis-spatial';
 import type { ApplicableReference, RegulatoryEngineResult } from '@/lib/regulatory-engine';
 import type { SourceReference } from '@/lib/workspace-data';
 
@@ -113,6 +114,7 @@ export function ApplicableRegulationsPanel({
         {result.applicableReferences.map(ref => {
           const active = ref.id === selectedReferenceId;
           const isExcluded = ref.applicabilityStatus === 'مستثنى بنص تنظيمي موثق';
+          const layerColor = getGisColorForLayer(ref.gisLayerId);
           return (
             <li key={ref.id}>
               <button
@@ -124,9 +126,19 @@ export function ApplicableRegulationsPanel({
                     ? 'border-sand/60 bg-ivory/15'
                     : 'border-ivory/10 bg-ivory/5 hover:border-ivory/25 hover:bg-ivory/10',
                 )}
+                style={layerColor ? { borderInlineStartWidth: '3px', borderInlineStartColor: layerColor } : undefined}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-semibold leading-snug">{ref.name}</span>
+                  <span className="flex items-start gap-1.5 font-semibold leading-snug">
+                    {layerColor && (
+                      <span
+                        className="mt-1 h-2.5 w-2.5 shrink-0 rounded-[3px] border"
+                        style={{ backgroundColor: `${layerColor}66`, borderColor: layerColor }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{ref.name}</span>
+                  </span>
                   <span className={cn(
                     'shrink-0 rounded-full px-1.5 py-0.5 text-[10px]',
                     isExcluded ? 'bg-ivory/10 text-ivory/65' : ref.mandatory ? 'bg-olive/25 text-sand' : 'bg-ivory/10 text-ivory/80',

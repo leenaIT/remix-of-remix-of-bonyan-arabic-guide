@@ -3,6 +3,7 @@ import { BookOpen, CheckCircle2, FileText, Scale, ShieldCheck, Sparkles, AlertTr
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { getGisColorForLayer } from '@/lib/gis-spatial';
 import type { RegulatoryEngineResult, RegulatoryRelationStatus } from '@/lib/regulatory-engine';
 import type { SourceReference } from '@/lib/workspace-data';
 
@@ -92,6 +93,16 @@ export function RegulatoryReasoningModal({
           <DialogDescription className="mt-1 text-xs text-ivory/65">
             تحليل حتمي بندًا ببند عبر {result.summaryCounts.referencesCount} مراجع تنظيمية و{result.spatial.geographicalLayerCount} طبقات مكانية متقاطعة ({result.parcel.landUse} · {result.parcel.projectType}).
           </DialogDescription>
+          {result.spatial.intersections.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {result.spatial.intersections.map(hit => (
+                <span key={hit.layer.id} className="inline-flex items-center gap-1.5 rounded-full border border-ivory/15 bg-ivory/5 px-2 py-0.5 text-[10px] text-ivory/85">
+                  <span className="h-2.5 w-2.5 rounded-[3px] border" style={{ backgroundColor: `${hit.layer.color}66`, borderColor: hit.layer.color }} aria-hidden="true" />
+                  <span>{hit.layer.shortName} ({hit.overlapPercent}%)</span>
+                </span>
+              ))}
+            </div>
+          )}
         </header>
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 text-xs">
@@ -185,9 +196,9 @@ export function RegulatoryReasoningModal({
                 </div>
 
                 <div className="mt-2.5 grid gap-2 md:grid-cols-3">
-                  <div className="rounded-lg bg-forest/65 p-2"><span className="block text-[10px] text-sand">كود المسار الرياضي</span><p className="mt-0.5 leading-relaxed text-ivory/85">{req.sportsBoulevardReq}</p></div>
-                  <div className="rounded-lg bg-forest/65 p-2"><span className="block text-[10px] text-sand">كود وادي حنيفة</span><p className="mt-0.5 leading-relaxed text-ivory/85">{req.wadiHanifaReq}</p></div>
-                  <div className="rounded-lg bg-forest/65 p-2"><span className="block text-[10px] text-sand">اشتراطات أخرى / مرجعية</span><p className="mt-0.5 leading-relaxed text-ivory/85">{req.otherReq}</p></div>
+                  <div className="rounded-lg bg-forest/65 p-2" style={{ borderInlineStartWidth: '3px', borderInlineStartColor: getGisColorForLayer('sports-boulevard-corridor') ?? undefined }}><span className="flex items-center gap-1.5 text-[10px] text-sand"><span className="h-2 w-2 rounded-xs" style={{ backgroundColor: getGisColorForLayer('sports-boulevard-corridor') ?? undefined }} aria-hidden="true" />كود المسار الرياضي</span><p className="mt-0.5 leading-relaxed text-ivory/85">{req.sportsBoulevardReq}</p></div>
+                  <div className="rounded-lg bg-forest/65 p-2" style={{ borderInlineStartWidth: '3px', borderInlineStartColor: getGisColorForLayer('wadi-hanifa-zone') ?? undefined }}><span className="flex items-center gap-1.5 text-[10px] text-sand"><span className="h-2 w-2 rounded-xs" style={{ backgroundColor: getGisColorForLayer('wadi-hanifa-zone') ?? undefined }} aria-hidden="true" />كود وادي حنيفة</span><p className="mt-0.5 leading-relaxed text-ivory/85">{req.wadiHanifaReq}</p></div>
+                  <div className="rounded-lg bg-forest/65 p-2" style={{ borderInlineStartWidth: '3px', borderInlineStartColor: getGisColorForLayer('riyadh-municipal-zone') ?? undefined }}><span className="flex items-center gap-1.5 text-[10px] text-sand"><span className="h-2 w-2 rounded-xs" style={{ backgroundColor: getGisColorForLayer('riyadh-municipal-zone') ?? undefined }} aria-hidden="true" />اشتراطات أخرى / مرجعية</span><p className="mt-0.5 leading-relaxed text-ivory/85">{req.otherReq}</p></div>
                 </div>
 
                 <div className="mt-2.5 rounded-lg border border-olive/30 bg-olive/10 p-2.5">

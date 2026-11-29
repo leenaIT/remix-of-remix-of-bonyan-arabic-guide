@@ -159,7 +159,7 @@
     {
       "id": "reg-diriyah-heritage",
       "sourceDocumentId": null,
-      "name": "ضوابط المناطق التاريخية والتراثية — محيط الدرعية",
+      "name": "ضوابط المناطق التاريخية والتراثية (الدرعية ومنطقة قصر الحكم)",
       "authority": "هيئة تطوير بوابة الدرعية / الهيئة الملكية لمدينة الرياض",
       "classification": "كود عمراني خاص — تراثي",
       "gisLayerId": "diriyah-heritage-buffer",
@@ -169,21 +169,31 @@
       "officialSourceUrl": "https://www.rcrc.gov.sa/",
       "version": "ضوابط سارية",
       "effectiveDate": "2020-10-29",
+      "precedenceProvision": {
+        "page": 1,
+        "clause": "ضوابط حماية النطاق التراثي والتاريخي",
+        "excerpt": "تخضع المناطق التاريخية والتراثية لضوابط خاصة لحماية المشهد العمراني وخط السماء ومواد البناء التقليدية."
+      },
       "verificationStatus": "بيانات تجريبية لأغراض العرض"
     },
     {
-      "id": "reg-wadi-alsulai",
-      "sourceDocumentId": null,
-      "name": "ضوابط الأراضي المطلة على وادي السلي (القطاع الشرقي)",
-      "authority": "الهيئة الملكية لمدينة الرياض / أمانة منطقة الرياض",
-      "classification": "نطاق بيئي وتطويري خاص",
-      "gisLayerId": "wadi-alsulai-corridor",
+      "id": "reg-commercial-corridors",
+      "sourceDocumentId": "sb-t51",
+      "name": "ضوابط المحاور والشوارع التجارية بالرياض",
+      "authority": "أمانة منطقة الرياض / وزارة البلديات والإسكان",
+      "classification": "ضوابط محاور تجارية ومختلطة",
+      "gisLayerId": "commercial-corridors-zone",
       "applicableLandUses": ["سكني", "تجاري", "سكني تجاري (استخدام مختلط)"],
-      "applicableProjectTypes": ["فيلا سكنية", "دوبلكس", "عمارة سكنية", "مبنى تجاري", "مبنى سكني تجاري"],
+      "applicableProjectTypes": ["عمارة سكنية", "مبنى تجاري", "محلات تجارية", "مكاتب إدارية", "مبنى سكني تجاري", "عمارة سكنية مع محلات تجارية"],
       "status": "استرشادي",
-      "officialSourceUrl": "https://www.rcrc.gov.sa/",
-      "version": "إطار بيئي تجريبي",
+      "officialSourceUrl": "https://www.alriyadh.gov.sa/",
+      "version": "ضوابط المحاور السارية",
       "effectiveDate": "2024-01-01",
+      "precedenceProvision": {
+        "page": 12,
+        "clause": "ضوابط الواجهات النشطة والاستخدام المختلط",
+        "excerpt": "تنظيم الاستعمال التجاري والمختلط على المحاور الشريانية بما يشمل الواجهات النشطة، مواقف السيارات الإضافية، وممرات المشاة."
+      },
       "verificationStatus": "بيانات تجريبية لأغراض العرض"
     }
   ]

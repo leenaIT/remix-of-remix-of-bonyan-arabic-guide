@@ -84,6 +84,12 @@
   --scene-review: #D4A64E;
   --scene-caption: #f5f2eb;
   --scene-caption-bg: #243d32;
+  --gis-sports-boulevard: #f97316;
+  --gis-wadi-hanifa: #22c55e;
+  --gis-commercial-corridors: #a855f7;
+  --gis-special-architecture: #3b82f6;
+  --gis-municipal-zones: #eab308;
+  --gis-heritage-areas: #9a5b25;
   --pdf-paper: #ffffff;
   --glass-background: oklch(0.16 0.01 150 / 72%);
   --olive: oklch(0.645 0.05 125);
@@ -194,6 +200,33 @@
 
 .leaflet-tooltip.parcel-tip { background: var(--parcel-label); color: var(--parcel-label-text); border: 1px solid var(--parcel-highlight); font-family: var(--font-sans); font-weight: 600; padding: 6px 10px; direction: rtl; left: 0; top: 0; right: auto; bottom: auto; }
 .parcel-tip::before { display: none; }
+.leaflet-interactive:focus { outline: none; }
+.gis-zone-label-wrap { background: transparent !important; border: 0 !important; pointer-events: none !important; }
+.gis-zone-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  direction: rtl;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--parcel-label-text);
+  background: color-mix(in oklch, var(--parcel-label) 82%, transparent);
+  border: 1.5px solid var(--gis-label-accent, var(--sand));
+  border-radius: 4px;
+  padding: 1.5px 5.5px;
+  box-shadow: 0 2px 6px oklch(0 0 0 / 45%);
+  transform: translate(-50%, -50%);
+}
+.gis-zone-label-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background: var(--gis-label-accent, var(--sand));
+}
 
 .glass, .glass * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
 .glass ::-webkit-scrollbar { width: 5px; height: 5px; }

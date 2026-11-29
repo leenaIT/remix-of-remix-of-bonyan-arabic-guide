@@ -19,11 +19,12 @@ import { LocationSearch } from '@/components/workspace/LocationSearch';
 import { PreviousProjects } from '@/components/workspace/PreviousProjects';
 import { isAnalyzableLocation, verifiedLocation, type MapLocation } from '@/lib/map-locations';
 import { blueprintSample, type BlueprintScene } from '@/lib/blueprint-sample';
-import { regulatoryGisLayers } from '@/lib/gis-spatial';
+import { regulatoryGisLayers, type RegulatoryGisLayer } from '@/lib/gis-spatial';
 import { analyzeParcelRegulations } from '@/lib/regulatory-engine';
 import { saveActiveReportSnapshot } from '@/lib/active-report';
 import { MapLayerControl } from '@/components/workspace/MapLayerControl';
 import { ApplicableRegulationsPanel } from '@/components/workspace/ApplicableRegulationsPanel';
+import { RegulatoryAreaInspector } from '@/components/workspace/RegulatoryAreaInspector';
 import { RegulatoryReasoningModal, RegulatoryWorkflowSummary } from '@/components/workspace/RegulatoryReasoningModal';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
@@ -93,6 +94,7 @@ function Workspace() {
   const [reviewRetry, setReviewRetry] = useState(0);
   const [visibleLayerIds, setVisibleLayerIds] = useState<string[]>(() => regulatoryGisLayers.map(l => l.id));
   const [focusedLayerId, setFocusedLayerId] = useState<string | null>(null);
+  const [inspectedAreaLayers, setInspectedAreaLayers] = useState<RegulatoryGisLayer[]>([]);
   const [selectedRefId, setSelectedRefId] = useState<string | null>(null);
   const [selectedAlternativeId, setSelectedAlternativeId] = useState<string | undefined>(undefined);
   const [reasoningOpen, setReasoningOpen] = useState(false);
@@ -102,6 +104,7 @@ function Workspace() {
   useRegulationUpdateNotice(stage === "map");
   const selectLocation = (next: MapLocation, move = true) => {
     setNotice(null);
+    setInspectedAreaLayers([]);
     if (next.id !== location.id) {
       const remembered = parcelSelections[next.id];
       confirmationId.current = null; setCurrentProject(null); setProjectName('');
@@ -186,6 +189,11 @@ function Workspace() {
   }, [active, retrieved, analyzable, projectName, activeProjectType, location.id, activeLandUse, selectedAlternativeId]);
   const intersectingLayerIds = stage === 'map' ? [] : engineResult.spatial.intersections.map(i => i.layer.id);
   const toggleLayer = (id: string) => setVisibleLayerIds(prev => (prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]));
+  const handleInspectArea = (layers: RegulatoryGisLayer[]) => {
+    setInspectedAreaLayers(layers);
+    setFocusedLayerId(layers[0]?.id ?? null);
+    if (layers.length > 0) setNotice(null);
+  };
   const isDynamicEnvelope = location.regulatoryScenario === 'sb-wh-overlap' && Boolean(engineResult.solution.envelope && engineResult.solution.setbacks && engineResult.solution.recommendedHeightM);
   const dynamicDims = location.dimensions ?? { width: 20, depth: 24 };
   const dynamicEnv = engineResult.solution.envelope;
@@ -222,13 +230,22 @@ function Workspace() {
   const command = (kind: 'reset' | 'in' | 'out') => setCameraCommand(c => ({ id: c.id + 1, kind }));
   const sourceCaption = regulations.verifiedDisplayParameters.coverageScenarios.map(scenario => `${sources.find(s => s.id === scenario.source.documentId)?.title} ${scenario.ratio * 100}% · صفحة ${scenario.source.page}`).join(' ↔ ');
   return <div dir="rtl" className="workspace relative h-dvh w-full overflow-hidden bg-forest text-ivory">
-    <ClientOnly fallback={<div className="blueprint absolute inset-0" />}><Suspense fallback={<div className="blueprint absolute inset-0" />}><ParcelMap target={mapTarget} visibleLayerIds={visibleLayerIds} intersectingLayerIds={intersectingLayerIds} focusedLayerId={focusedLayerId} hasSelection={stage !== 'map'} cityViewCommand={cityViewCommand} onSelect={next => selectLocation(next, false)} onUnsupported={() => setNotice("اختر قطعة 725 (حي النرجس) أو قطعة 104 (تقاطع المسار الرياضي × وادي حنيفة) من الخريطة أو البحث.")} /></Suspense></ClientOnly>
+    <ClientOnly fallback={<div className="blueprint absolute inset-0" />}><Suspense fallback={<div className="blueprint absolute inset-0" />}><ParcelMap target={mapTarget} visibleLayerIds={visibleLayerIds} intersectingLayerIds={intersectingLayerIds} focusedLayerId={focusedLayerId} hasSelection={stage !== 'map'} cityViewCommand={cityViewCommand} onInspectArea={handleInspectArea} onSelect={next => selectLocation(next, false)} onUnsupported={() => setNotice("اختر أي نطاق ملون لمعاينة اشتراطاته، أو اختر قطعة 725 (حي النرجس) أو قطعة 104 (تقاطع المسار الرياضي × وادي حنيفة).")} /></Suspense></ClientOnly>
+    <RegulatoryAreaInspector
+      layers={inspectedAreaLayers}
+      activeLayerId={focusedLayerId}
+      onSelectLayer={setFocusedLayerId}
+      onOpenSource={setSource}
+      onClose={() => { setInspectedAreaLayers([]); setFocusedLayerId(null); }}
+    />
     <MapLayerControl
       visibleLayerIds={visibleLayerIds}
       onToggleLayer={toggleLayer}
+      onSetAllLayers={setVisibleLayerIds}
       spatial={stage === 'map' ? null : engineResult.spatial}
       focusedLayerId={focusedLayerId}
       onFocusLayer={setFocusedLayerId}
+      onInspectLayer={layer => { setInspectedAreaLayers([layer]); setFocusedLayerId(layer.id); }}
       onSelectLocation={next => selectLocation(next)}
       onResetCityView={() => setCityViewCommand(c => c + 1)}
     />
