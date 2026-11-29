@@ -1,4 +1,5 @@
 # BUNYAN incremental update
+- [x] Restyle the regulation-update notice as a custom workspace-themed toast sharing the location-search row; timing and affected-project logic unchanged; verified on desktop and phone.
 - [x] Show a once-per-session demo regulation-update notice 30 s into land selection, listing affected projects, with an agent review handoff; verified in browser.
 - [x] Unify demo/saved dropdown rows and persist confirmed demo deletion.
 - [x] Repair review timer lifecycle after save/reopen, add bounded error/retry states, and verify completion end-to-end.

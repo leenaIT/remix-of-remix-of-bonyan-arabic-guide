@@ -305,4 +305,4 @@
 }
 @media (max-width: 700px) { [data-sonner-toast].regulation-update-toast { width: calc(100vw - 2rem) !important; } }
 /* Phone layout: pin to the viewport so the RTL toaster box cannot shift it off-centre. */
-@media (max-width: 600px) { [data-sonner-toast].regulation-update-toast { position: fixed !important; left: 1rem !important; right: 1rem !important; width: auto !important; translate: none; } }
+@media (max-width: 600px) { [data-sonner-toast].regulation-update-toast { position: fixed !important; top: 24px !important; left: 1rem !important; right: 1rem !important; width: auto !important; translate: none; } }
